@@ -179,4 +179,4 @@
   refreshSession();
 })();
 </script>
-</body></html>
+<script>(()=>{try{const endpoint="https://apwwtofixsygdjuedkzu.supabase.co/functions/v1/track-site-analytics";const get=s=>{let v=localStorage.getItem(s);if(!v){v=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2);localStorage.setItem(s,v)}return v};const visitor=get("quh_vid");let session=sessionStorage.getItem("quh_sid");if(!session){session=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2);sessionStorage.setItem("quh_sid",session)}fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitor_id:visitor,session_id:session,event_type:"pageview",page_path:location.pathname,page_url:location.href,referrer:document.referrer})}).catch(()=>{});}catch(e){}})();</script></body></html>
