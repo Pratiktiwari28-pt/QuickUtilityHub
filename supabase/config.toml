@@ -1,0 +1,10 @@
+project_id = "quickutilityhub"
+
+[functions.create-pro-subscription]
+verify_jwt = false
+
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.check-pro-access]
+verify_jwt = false
