@@ -7,13 +7,7 @@ function toHex(bytes: ArrayBuffer) {
 }
 
 async function hmacSha256(secret: string, message: string) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return toHex(await crypto.subtle.sign("HMAC", key, encoder.encode(message)));
 }
 
@@ -26,21 +20,16 @@ function safeEqual(a: string, b: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
   try {
     const webhookSecret = Deno.env.get("RAZORPAY_WEBHOOK_SECRET");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!webhookSecret || !supabaseUrl || !serviceKey) {
-      return new Response("Webhook is not configured", { status: 503 });
-    }
+    if (!webhookSecret || !supabaseUrl || !serviceKey) return new Response("Webhook is not configured", { status: 503 });
 
     const rawBody = await req.text();
     const signature = req.headers.get("x-razorpay-signature") ?? "";
     const expected = await hmacSha256(webhookSecret, rawBody);
-    if (!signature || !safeEqual(signature, expected)) {
-      return new Response("Invalid signature", { status: 401 });
-    }
+    if (!signature || !safeEqual(signature, expected)) return new Response("Invalid signature", { status: 401 });
 
     const event = JSON.parse(rawBody);
     const subscription = event?.payload?.subscription?.entity;
@@ -70,19 +59,33 @@ Deno.serve(async (req) => {
     if (!status) return new Response("Event ignored", { status: 200 });
 
     const { error } = await admin.from("pro_memberships").upsert({
-      user_id: userId,
-      provider: "razorpay",
-      provider_subscription_id: subscription.id,
-      plan_code: planCode,
-      status,
-      current_start: subscription.current_start ?? null,
-      current_end: subscription.current_end ?? null,
-      updated_at: new Date().toISOString(),
+      user_id: userId, provider: "razorpay", provider_subscription_id: subscription.id,
+      plan_code: planCode, status, current_start: subscription.current_start ?? null,
+      current_end: subscription.current_end ?? null, updated_at: new Date().toISOString(),
     }, { onConflict: "provider_subscription_id" });
-
     if (error) {
       console.error("Webhook membership update failed", error.message);
       return new Response("Could not update membership", { status: 500 });
+    }
+
+    // Store successful subscription charges once per Razorpay payment ID.
+    if (event.event === "subscription.charged") {
+      const payment = event?.payload?.payment?.entity;
+      if (payment?.id && Number.isInteger(payment.amount) && payment.amount >= 0) {
+        const paidAt = payment.created_at ? new Date(payment.created_at * 1000).toISOString() : new Date().toISOString();
+        const { error: paymentError } = await admin.from("pro_payment_events").upsert({
+          provider: "razorpay", provider_payment_id: payment.id,
+          provider_subscription_id: subscription.id, user_id: userId, plan_code: planCode,
+          amount_paise: payment.amount, currency: payment.currency ?? "INR",
+          payment_status: payment.status ?? "captured", paid_at: paidAt,
+        }, { onConflict: "provider_payment_id" });
+        if (paymentError) {
+          console.error("Payment revenue record failed", paymentError.message);
+          return new Response("Could not record payment", { status: 500 });
+        }
+      } else {
+        console.error("Subscription charge event did not contain a usable payment entity", subscription.id);
+      }
     }
     return new Response("ok", { status: 200 });
   } catch (error) {
