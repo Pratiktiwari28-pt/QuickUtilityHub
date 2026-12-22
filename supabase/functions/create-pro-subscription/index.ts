@@ -40,10 +40,11 @@ Deno.serve(async (req) => {
       return reply({ error: "Choose a valid PRO plan." }, 400);
     }
 
+    // Razorpay plan IDs are identifiers, not credentials. Keep the selected
+    // approved plan IDs in server-side code; API credentials remain secrets.
     const planId = planCode === "monthly"
-      ? Deno.env.get("RAZORPAY_MONTHLY_PLAN_ID")
-      : Deno.env.get("RAZORPAY_YEARLY_PLAN_ID");
-    if (!planId) return reply({ error: "The selected plan is not configured yet." }, 503);
+      ? "plan_UF4xrRd6Wsx9dZ"
+      : "plan_UF502KYsR9MojL";
 
     const auth = btoa(`${razorpayKeyId}:${razorpayKeySecret}`);
     const response = await fetch("https://api.razorpay.com/v1/subscriptions", {
