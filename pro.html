@@ -32,17 +32,151 @@
 <header class="site-header"><a class="brand" href="./"><span class="brand-mark">q.</span>QuickUtility<span>Hub</span></a><nav><a href="./#tools">All tools</a><a href="./guides/">Guides</a><a href="./pro.html" aria-current="page">PRO</a></nav></header>
 <section class="pro-hero"><div class="eyebrow">MORE POWER · LESS FRICTION</div><h1>Go further with <span>PRO.</span></h1><p>Keep using our free tools, or choose a PRO plan for an enhanced document-workflow experience as premium features roll out.</p></section>
 <main class="pricing-wrap">
+<section class="status-note" id="account-panel" aria-live="polite">
+<strong>PRO account:</strong> Sign in or create an account to continue to secure subscription checkout.
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
+<label style="display:grid;gap:5px">Email<input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required style="padding:11px;border:1px solid #dfe2eb;border-radius:8px"></label>
+<label style="display:grid;gap:5px">Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required style="padding:11px;border:1px solid #dfe2eb;border-radius:8px"></label>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+<button type="button" id="sign-in" class="plan-action" style="border:0;cursor:pointer">Sign in</button>
+<button type="button" id="sign-up" class="plan-action" style="border:0;cursor:pointer">Create account</button>
+<button type="button" id="sign-out" class="plan-action" style="display:none;border:0;cursor:pointer">Sign out</button>
+</div>
+<p id="auth-message" role="status" style="margin:10px 0 0;color:#626a78"></p>
+</section>
 <div class="plan-grid">
 <section class="plan"><div class="plan-label">START HERE</div><h2>Free</h2><div class="price">₹0 <small>/ forever</small></div><div class="billed">No payment required</div><ul class="features"><li>Access to available free online tools</li><li>Core PDF workspace features</li><li>Browser-based processing where supported</li><li>No account required for current free tools</li></ul><a class="plan-action" href="./#tools">Continue with Free</a></section>
-<section class="plan featured"><span class="popular">BEST VALUE</span><div class="plan-label">FOR POWER USERS</div><h2>PRO Yearly</h2><div class="price">₹799 <small>/ year</small></div><div class="saving">Save ₹389 vs 12 monthly payments</div><div class="billed">Equivalent to about ₹66.58 per month</div><ul class="features"><li>Planned access to advanced PDF tools</li><li>Planned batch-processing workflows</li><li>Higher processing limits than Free</li><li>Ad-free experience on supported pages</li><li>Priority support channel (planned)</li></ul><div class="plan-action">PRO checkout opening soon</div><p class="plan-note">Annual plan. Premium benefits will activate only after secure account and payment integration is ready.</p></section>
-<section class="plan"><div class="plan-label">FLEXIBLE BILLING</div><h2>PRO Monthly</h2><div class="price">₹99 <small>/ month</small></div><div class="billed">Pay month to month</div><ul class="features"><li>Planned access to advanced PDF tools</li><li>Planned batch-processing workflows</li><li>Higher processing limits than Free</li><li>Ad-free experience on supported pages</li><li>Priority support channel (planned)</li></ul><div class="plan-action">PRO checkout opening soon</div><p class="plan-note">Monthly plan. Premium benefits will activate only after secure account and payment integration is ready.</p></section>
+<section class="plan featured"><span class="popular">BEST VALUE</span><div class="plan-label">FOR POWER USERS</div><h2>PRO Yearly</h2><div class="price">₹799 <small>/ year</small></div><div class="saving">Save ₹389 vs 12 monthly payments</div><div class="billed">Equivalent to about ₹66.58 per month</div><ul class="features"><li>Planned access to advanced PDF tools</li><li>Planned batch-processing workflows</li><li>Higher processing limits than Free</li><li>Ad-free experience on supported pages</li><li>Priority support channel (planned)</li></ul><button class="plan-action checkout-btn" type="button" data-plan="yearly">Choose Yearly PRO · ₹799</button><p class="plan-note">Annual plan. Premium benefits will activate only after secure account and payment integration is ready.</p></section>
+<section class="plan"><div class="plan-label">FLEXIBLE BILLING</div><h2>PRO Monthly</h2><div class="price">₹99 <small>/ month</small></div><div class="billed">Pay month to month</div><ul class="features"><li>Planned access to advanced PDF tools</li><li>Planned batch-processing workflows</li><li>Higher processing limits than Free</li><li>Ad-free experience on supported pages</li><li>Priority support channel (planned)</li></ul><button class="plan-action checkout-btn" type="button" data-plan="monthly">Choose Monthly PRO · ₹99</button><p class="plan-note">Monthly plan. Premium benefits will activate only after secure account and payment integration is ready.</p></section>
 </div>
 </main>
-<div class="status-note"><strong>Important:</strong> PRO plans and prices are being prepared; this page does not currently accept payments or activate paid access. We will enable checkout only after secure subscription verification, account access controls, and payment-provider approval are complete. No payment is due now.</div>
+<div class="status-note"><strong>Billing and access:</strong> Checkout is available only after sign-in. Your PRO access is activated after Razorpay confirms the subscription through our server-side webhook. Review the recurring billing frequency shown at checkout before approving. You can continue using the free tools without paying.</div>
 <section class="faq"><h2>Quick questions</h2>
 <details><summary>Can I still use QuickUtilityHub for free?</summary><p>Yes. Current free tools remain available without a PRO subscription.</p></details>
 <details><summary>When will PRO payments open?</summary><p>After secure sign-in, server-side plan verification, subscription webhooks and payment-provider activation have been tested. This page will be updated when checkout is live.</p></details>
 <details><summary>Will I be charged automatically?</summary><p>Not now. No checkout or recurring mandate is active on this page. If recurring billing is enabled later, customers will see the billing frequency and approve the mandate with the payment provider.</p></details>
 </section>
 <footer><a class="brand" href="./">QuickUtility<span>Hub</span></a><span>Little helpers for everyday life.</span><span><a href="./guides/">Guides</a> · <a href="./about.html">About</a> · <a href="./contact.html">Contact</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span><span>© 2026 QuickUtilityHub</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://apwwtofixsygdjuedkzu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_s5v-sY_AhhHxu4zexBV8ng_UikWmJ5M";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const emailEl = document.getElementById("auth-email");
+  const passwordEl = document.getElementById("auth-password");
+  const messageEl = document.getElementById("auth-message");
+  const signInBtn = document.getElementById("sign-in");
+  const signUpBtn = document.getElementById("sign-up");
+  const signOutBtn = document.getElementById("sign-out");
+  const checkoutBtns = [...document.querySelectorAll(".checkout-btn")];
+  const say = (message, isError = false) => {
+    messageEl.textContent = message;
+    messageEl.style.color = isError ? "#b42318" : "#26734d";
+  };
+  const refreshSession = async () => {
+    const { data: { session } } = await client.auth.getSession();
+    if (session?.user) {
+      say("Signed in as " + session.user.email + ". Choose a PRO plan below when ready.");
+      signInBtn.style.display = "none";
+      signUpBtn.style.display = "none";
+      signOutBtn.style.display = "inline-block";
+      emailEl.value = session.user.email || "";
+      emailEl.disabled = true;
+      passwordEl.style.display = "none";
+      passwordEl.previousElementSibling.style.display = "none";
+    } else {
+      signInBtn.style.display = "inline-block";
+      signUpBtn.style.display = "inline-block";
+      signOutBtn.style.display = "none";
+      emailEl.disabled = false;
+      passwordEl.style.display = "block";
+      passwordEl.previousElementSibling.style.display = "block";
+    }
+  };
+  signInBtn.addEventListener("click", async () => {
+    const email = emailEl.value.trim();
+    const password = passwordEl.value;
+    if (!email || !password) return say("Enter your email and password.", true);
+    signInBtn.disabled = true;
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    signInBtn.disabled = false;
+    if (error) return say(error.message, true);
+    await refreshSession();
+  });
+  signUpBtn.addEventListener("click", async () => {
+    const email = emailEl.value.trim();
+    const password = passwordEl.value;
+    if (!email || password.length < 8) return say("Enter a valid email and a password with at least 8 characters.", true);
+    signUpBtn.disabled = true;
+    const { data, error } = await client.auth.signUp({ email, password });
+    signUpBtn.disabled = false;
+    if (error) return say(error.message, true);
+    if (data.session) await refreshSession();
+    else say("Account created. Check your email for the confirmation link, then return here and sign in.");
+  });
+  signOutBtn.addEventListener("click", async () => {
+    await client.auth.signOut();
+    say("You are signed out.");
+    await refreshSession();
+  });
+  async function startCheckout(plan) {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) {
+      document.getElementById("account-panel").scrollIntoView({ behavior: "smooth" });
+      return say("Please sign in or create an account before checkout.", true);
+    }
+    const button = checkoutBtns.find(b => b.dataset.plan === plan);
+    button.disabled = true;
+    button.textContent = "Preparing secure checkout…";
+    try {
+      const { data, error } = await client.functions.invoke("create-pro-subscription", {
+        body: { plan },
+        headers: { Authorization: "Bearer " + session.access_token }
+      });
+      if (error || !data?.subscription_id || !data?.razorpay_key_id) {
+        throw new Error(data?.error || error?.message || "Could not start checkout. Please try again.");
+      }
+      const options = {
+        key: data.razorpay_key_id,
+        subscription_id: data.subscription_id,
+        name: "QuickUtilityHub",
+        description: plan === "yearly" ? "PRO Yearly subscription — ₹799/year" : "PRO Monthly subscription — ₹99/month",
+        prefill: { email: session.user.email || "" },
+        notes: { product: "QuickUtilityHub PRO", plan },
+        theme: { color: "#475be8" },
+        handler: function () {
+          say("Payment authorization received. PRO access will appear after our server verifies the Razorpay webhook. You can refresh this page in a moment.");
+          setTimeout(checkAccess, 2500);
+        },
+        modal: { ondismiss: function () { say("Checkout closed. No PRO access was activated."); } }
+      };
+      const checkout = new Razorpay(options);
+      checkout.on("payment.failed", function (response) {
+        say(response?.error?.description || "Payment was not completed. Please try again.", true);
+      });
+      checkout.open();
+    } catch (err) {
+      say(err.message || "Checkout could not be opened.", true);
+    } finally {
+      button.disabled = false;
+      button.textContent = plan === "yearly" ? "Choose Yearly PRO · ₹799" : "Choose Monthly PRO · ₹99";
+    }
+  }
+  async function checkAccess() {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) return;
+    const { data, error } = await client.functions.invoke("check-pro-access", {
+      method: "GET",
+      headers: { Authorization: "Bearer " + session.access_token }
+    });
+    if (!error && data?.is_pro) say("Your PRO membership is active. Thank you for subscribing!");
+  }
+  checkoutBtns.forEach(button => button.addEventListener("click", () => startCheckout(button.dataset.plan)));
+  client.auth.onAuthStateChange(() => refreshSession());
+  refreshSession();
+})();
+</script>
 </body></html>
