@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>QuickUtilityHub — Live Analytics</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#182033;background:#f4f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#111827;color:white;padding:22px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;font-size:18px}.brand span{color:#aab6ff}.live{font-size:12px;color:#9de4bd}.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}.sub{color:#697386;font-size:13px;margin:4px 0 20px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.panel{background:white;border:1px solid #e7eaf1;border-radius:15px;padding:17px;box-shadow:0 5px 20px #1b29400a}.k{font-size:12px;color:#778197}.v{font-size:30px;font-weight:800;margin:8px 0 2px;letter-spacing:-1px}.hint{font-size:11px;color:#98a0ae}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}.panel h2{font-size:15px;margin:0 0 14px}.barrow{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 36px;gap:8px;align-items:center;font-size:12px;margin:12px 0}.track{height:9px;border-radius:10px;background:#edf0f6;overflow:hidden}.fill{height:100%;background:#6475ed;border-radius:10px}.table{width:100%;border-collapse:collapse;font-size:12px}.table td{padding:10px 2px;border-bottom:1px solid #f0f2f6}.table td:last-child{text-align:right;font-weight:700}.empty{color:#8a93a4;font-size:13px;padding:14px 0}.refresh{background:#fff;color:#29334a;border:1px solid #dce1ec;border-radius:9px;padding:9px 12px;font-weight:650}.foot{font-size:11px;color:#8b94a4;margin-top:18px;line-height:1.5}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.v{font-size:26px}.top{padding:17px 16px}}@media(max-width:360px){.cards{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="brand">QuickUtility<span>Hub</span> · Analytics</div><div class="live" id="status">● Connecting…</div></header>
+<main class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1 style="font-size:22px;margin:0">Website overview</h1><p class="sub">Live visitor activity and traffic insights</p></div><button class="refresh" id="refresh">↻ Refresh</button></div>
+<section class="cards">
+<div class="card"><div class="k">LIVE VISITORS · 5 MIN</div><div class="v" id="live">—</div><div class="hint">Active in the last 5 minutes</div></div>
+<div class="card"><div class="k">VISITORS · THIS MONTH</div><div class="v" id="visitors">—</div><div class="hint">Unique browser IDs</div></div>
+<div class="card"><div class="k">PAGE VIEWS · THIS MONTH</div><div class="v" id="views">—</div><div class="hint">Recorded page loads</div></div>
+<div class="card"><div class="k">SESSIONS · THIS MONTH</div><div class="v" id="sessions">—</div><div class="hint">Browser sessions</div></div>
+</section>
+<section class="cards" style="margin-top:12px">
+<div class="card"><div class="k">TODAY · VISITORS</div><div class="v" id="todayVisitors">—</div></div>
+<div class="card"><div class="k">TODAY · PAGE VIEWS</div><div class="v" id="todayViews">—</div></div>
+<div class="card"><div class="k">7 DAYS · VISITORS</div><div class="v" id="weekVisitors">—</div></div>
+<div class="card"><div class="k">7 DAYS · PAGE VIEWS</div><div class="v" id="weekViews">—</div></div>
+</section>
+<section class="grid"><div class="panel"><h2>Daily traffic · last 14 days</h2><div id="daily"></div></div><div class="panel"><h2>Traffic sources</h2><div id="sources"></div></div></section>
+<section class="grid"><div class="panel"><h2>Top pages</h2><div id="pages"></div></div><div class="panel"><h2>Countries</h2><div id="countries"></div></div></section>
+<p class="foot">Auto-refreshes every 60 seconds. Data begins after tracking is installed and may take a few moments to appear. Country is best-effort and depends on hosting network headers. Revenue and AdSense earnings are not included because those require a separate verified connection.</p>
+</main>
+<script>
+const API="https://apwwtofixsygdjuedkzu.supabase.co/functions/v1/site-analytics-dashboard";
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString("en-IN");
+function bars(el,items){if(!items?.length){$(el).innerHTML='<div class="empty">No data recorded yet</div>';return}const max=Math.max(...items.map(x=>x.count),1);$(el).innerHTML=items.map(x=>'<div class="barrow"><span title="'+String(x.name).replace(/"/g,"&quot;")+'">'+String(x.name).slice(0,25)+'</span><div class="track"><div class="fill" style="width:'+(x.count/max*100)+'%"></div></div><b>'+fmt(x.count)+'</b></div>').join("")}
+async function load(){ $("status").textContent="● Updating…";try{const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw Error("Dashboard unavailable");const d=await r.json();$("live").textContent=fmt(d.totals.live);$("visitors").textContent=fmt(d.totals.visitors);$("views").textContent=fmt(d.totals.pageviews);$("sessions").textContent=fmt(d.totals.sessions);$("todayVisitors").textContent=fmt(d.today.visitors);$("todayViews").textContent=fmt(d.today.pageviews);$("weekVisitors").textContent=fmt(d.week.visitors);$("weekViews").textContent=fmt(d.week.pageviews);bars("sources",d.sources);bars("pages",d.pages);bars("countries",d.countries);const max=Math.max(...d.daily.map(x=>x.views),1);$("daily").innerHTML=d.daily.map(x=>'<div class="barrow"><span>'+x.date.slice(5)+'</span><div class="track"><div class="fill" style="width:'+(x.views/max*100)+'%"></div></div><b>'+fmt(x.views)+'</b></div>').join("");$("status").textContent="● Updated "+new Date(d.updated_at).toLocaleTimeString()}catch(e){$("status").textContent="● Waiting for data";console.error(e)}}$("refresh").onclick=load;load();setInterval(load,60000);
+</script></body></html>
