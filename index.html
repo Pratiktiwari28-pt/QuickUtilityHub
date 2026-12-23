@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body><header class="site-header"><a class="brand" href="./"><span class="brand-mark">q.</span>QuickUtility<span>Hub</span></a><nav><a href="#tools">All tools</a><a href="./guides/">Guides</a><a href="./pro.html">PRO</a><a href="./about.html">About</a></nav></header>
-<section class="hero"><div class="hero-decoration"><span>✳</span><span>＋</span><span>✦</span></div><div class="eyebrow"><span class="status-dot"></span> FREE TOOLS · NO SIGN-UP</div><h1>Small tools.<br><span>Big help.</span></h1><p class="hero-copy">Simple, fast and free online tools to make everyday tasks easier. No account needed.</p><a class="button primary" href="#tools">Explore tools <span>→</span></a></section>
+<section class="hero"><div class="hero-decoration"><span>✳</span><span>＋</span><span>✦</span></div><div class="eyebrow"><span class="status-dot"></span> FREE TOOLS · NO SIGN-UP</div><h1>Small tools.<br><span>Big help.</span></h1><p class="hero-copy">Simple, fast and free online tools to make everyday tasks easier. No account needed.</p><a class="button primary" href="#tools">Explore tools <span>→</span></a><div style="margin-top:18px"><button id="quh-enable-push" class="button" type="button" style="border:1px solid #dfe3f2;background:#fff;color:#475be8;cursor:pointer">🔔 Get free site updates</button><p id="quh-push-status" role="status" aria-live="polite" style="font-size:12px;color:#737985;margin:9px auto 0;max-width:360px">Optional. You'll only receive updates if you allow notifications.</p></div></section>
 <main><section class="tools-section" id="tools"><div class="section-heading"><div><div class="eyebrow">THE TOOLBOX</div><h2>Pick a tool and get it done.</h2></div><p>Useful utilities, ready when you are.</p></div><div class="tool-grid">
 <a class="tool-card" href="./pdf-toolkit.html"><div class="tool-icon lilac">PDF</div><div class="tool-tag">DOCUMENTS</div><h3>PDF Workspace</h3><p>Merge, split, extract, rotate, add page numbers and watermarks, and convert images to PDF.</p><span class="card-link">Open PDF tools <span>→</span></span></a>
 <a class="tool-card" href="./tools/percentage-calculator/"><div class="tool-icon mint">%</div><div class="tool-tag">MATH</div><h3>Percentage Calculator</h3><p>Calculate percentages, increases, decreases and differences in seconds.</p><span class="card-link">Open tool <span>→</span></span></a>
@@ -43,4 +43,34 @@
 (()=>{const endpoint="https://apwwtofixsygdjuedkzu.supabase.co/functions/v1/track-site-analytics";const id=k=>{let v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));localStorage.setItem(k,v)}return v};const visitor=id("quh_vid");let sid=sessionStorage.getItem("quh_sid");if(!sid){sid=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2);sessionStorage.setItem("quh_sid",sid)}const send=type=>fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitor_id:visitor,session_id:sid,event_type:type,page_path:location.pathname,page_url:location.href,referrer:document.referrer})}).catch(()=>{});send("pageview");setInterval(()=>send("heartbeat"),60000)})();
 </script><script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are QuickUtilityHub tools free?","acceptedAnswer":{"@type":"Answer","text":"QuickUtilityHub offers free browser-based tools, including PDF utilities, a percentage calculator, a word counter and a password generator. No sign-up is needed for these tools."}},{"@type":"Question","name":"Can I use QuickUtilityHub on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. The website is designed to work on mobile phones, tablets and desktop browsers."}},{"@type":"Question","name":"What PDF tasks can I do?","acceptedAnswer":{"@type":"Answer","text":"The PDF Workspace supports merging, splitting, extracting, deleting, reordering and rotating pages, adding page numbers or watermarks, viewing PDF details and converting images to PDF."}},{"@type":"Question","name":"Do I need to create an account?","acceptedAnswer":{"@type":"Answer","text":"No account is required to use the free tools."}}]}
+</script>
+<script>
+(()=> {
+ const button=document.getElementById("quh-enable-push");
+ const status=document.getElementById("quh-push-status");
+ if(!button||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+   if(button){button.disabled=true;button.textContent="Notifications unavailable in this browser";status.textContent="Try an updated browser that supports web push notifications."}
+   return;
+ }
+ const publicKey="BPHasXTfBxoO0aSbMQK9f-macf0Bi-qf_eHIi-zcyaLnYuEiqrZyfArCqVs5zbyGV5r87ORH8JdoecaMsED4av8";
+ const endpoint="https://apwwtofixsygdjuedkzu.supabase.co/functions/v1/push-subscribe";
+ const decodeKey=value=>{const padding="=".repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
+ button.addEventListener("click",async()=>{
+   button.disabled=true;status.textContent="Setting up notifications…";
+   try{
+     const permission=await Notification.requestPermission();
+     if(permission!=="granted"){status.textContent=permission==="denied"?"Notifications are blocked in your browser settings.":"You chose not to allow notifications.";return}
+     const registration=await navigator.serviceWorker.register("/sw.js");
+     await navigator.serviceWorker.ready;
+     let subscription=await registration.pushManager.getSubscription();
+     if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(publicKey)});
+     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"subscribe",subscription:subscription.toJSON()})});
+     if(!response.ok)throw new Error("Subscription could not be saved");
+     status.textContent="You're subscribed! We'll only send occasional QuickUtilityHub updates.";
+     button.textContent="✓ Notifications enabled";
+   }catch(error){console.error(error);status.textContent="Could not enable notifications right now. Please try again later."}
+   finally{if(Notification.permission!=="granted"||!button.textContent.includes("enabled"))button.disabled=false}
+ });
+ if(Notification.permission==="granted")status.textContent="Notifications permission is already enabled. Tap the button to finish setup.";
+})();
 </script></body></html>
