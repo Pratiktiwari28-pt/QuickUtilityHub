@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pratiktiwari28-pt.github.io/QuickUtilityHub/sitemap.xml
+Sitemap: https://quickutilityhub.okpratiktiwari28.workers.dev/sitemap.xml
